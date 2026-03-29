@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>claudecc.top 发票申请系统</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+:root {
+  --primary: #4f46e5; --primary-light: #818cf8; --primary-dark: #3730a3; --primary-bg: #eef2ff;
+  --success: #059669; --success-bg: #ecfdf5;
+  --warning: #d97706; --warning-bg: #fffbeb;
+  --danger: #dc2626; --danger-bg: #fef2f2;
+  --gray-50: #f9fafb; --gray-100: #f3f4f6; --gray-200: #e5e7eb; --gray-300: #d1d5db;
+  --gray-400: #9ca3af; --gray-500: #6b7280; --gray-600: #4b5563; --gray-700: #374151;
+  --gray-800: #1f2937; --gray-900: #111827;
+  --radius: 12px; --radius-sm: 8px; --radius-lg: 16px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
+  --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif; background: var(--gray-50); min-height: 100vh; color: var(--gray-800); line-height: 1.6; }
+
+/* ===== 导航栏 ===== */
+.navbar {
+  background: linear-gradient(135deg, var(--primary) 0%, #7c3aed 100%);
+  color: #fff; padding: 0 32px; height: 64px;
+  display: flex; align-items: center; justify-content: space-between;
+  box-shadow: 0 4px 20px rgba(79,70,229,0.3); position: sticky; top: 0; z-index: 100;
+}
+.navbar .logo { display: flex; align-items: center; gap: 12px; }
+.navbar .logo-icon { width: 40px; height: 40px; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.navbar .logo-icon img { width: 100%; height: 100%; object-fit: cover; }
+.navbar h1 { font-size: 19px; font-weight: 700; letter-spacing: 0.5px; }
+.nav-actions { display: flex; gap: 12px; align-items: center; }
+.nav-role { font-size: 13px; background: rgba(255,255,255,0.15); padding: 4px 14px; border-radius: 20px; backdrop-filter: blur(10px); font-weight: 500; }
+.role-switch { display: flex; gap: 6px; }
+
+/* ===== 按钮 ===== */
+.btn {
+  padding: 9px 18px; border: none; border-radius: var(--radius-sm); cursor: pointer;
+  font-size: 13px; font-weight: 600; transition: all 0.2s ease;
+  display: inline-flex; align-items: center; gap: 6px; letter-spacing: 0.2px;
+  text-decoration: none; white-space: nowrap;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--primary); color: #fff; box-shadow: 0 2px 4px rgba(79,70,229,0.3); }
+.btn-primary:hover { background: var(--primary-dark); box-shadow: 0 4px 8px rgba(79,70,229,0.4); }
+.btn-success { background: var(--success); color: #fff; box-shadow: 0 2px 4px rgba(5,150,105,0.3); }
+.btn-success:hover { background: #047857; }
+.btn-danger { background: var(--danger); color: #fff; box-shadow: 0 2px 4px rgba(220,38,38,0.3); }
+.btn-danger:hover { background: #b91c1c; }
+.btn-warning { background: var(--warning); color: #fff; box-shadow: 0 2px 4px rgba(217,119,6,0.3); }
+.btn-warning:hover { background: #b45309; }
+.btn-ghost { background: transparent; color: var(--gray-600); border: 1.5px solid var(--gray-200); }
+.btn-ghost:hover { background: var(--gray-100); border-color: var(--gray-300); }
+.btn-outline-white { background: rgba(255,255,255,0.12); color: #fff; border: 1.5px solid rgba(255,255,255,0.35); backdrop-filter: blur(4px); }
+.btn-outline-white:hover { background: rgba(255,255,255,0.25); border-color: rgba(255,255,255,0.6); }
+.btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 6px; }
+.btn-lg { padding: 13px 28px; font-size: 15px; border-radius: var(--radius); }
+.btn-icon { width: 36px; height: 36px; padding: 0; justify-content: center; border-radius: 50%; }
+.btn-white { background: #fff; color: var(--primary); border: 1.5px solid var(--gray-200); }
+.btn-white:hover { background: var(--primary-bg); border-color: var(--primary-light); }
+
+/* ===== 容器 ===== */
+.container { max-width: 1200px; margin: 0 auto; padding: 28px 20px; }
+
+/* ===== 卡片 ===== */
+.card {
+  background: #fff; border-radius: var(--radius-lg); box-shadow: var(--shadow);
+  padding: 28px 32px; margin-bottom: 24px; border: 1px solid var(--gray-100);
+  transition: box-shadow 0.2s;
+}
+.card:hover { box-shadow: var(--shadow-md); }
+.card-title {
+  font-size: 17px; font-weight: 700; color: var(--gray-900);
+  margin-bottom: 24px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--gray-100);
+  display: flex; align-items: center; gap: 10px;
+}
+.card-title .title-icon {
+  width: 32px; height: 32px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center; font-size: 16px;
+}
+.card-title .title-icon.blue { background: var(--primary-bg); }
+.card-title .title-icon.green { background: var(--success-bg); }
+.card-title .title-icon.orange { background: var(--warning-bg); }
+
+/* ===== 表单 ===== */
+.form-group { margin-bottom: 20px; }
+.form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--gray-700); margin-bottom: 6px; letter-spacing: 0.2px; }
+.form-group label .required { color: var(--danger); margin-left: 2px; }
+.form-input {
+  width: 100%; padding: 10px 14px; border: 1.5px solid var(--gray-200);
+  border-radius: var(--radius-sm); font-size: 14px; font-family: inherit;
+  transition: all 0.2s; outline: none; background: #fff; color: var(--gray-800);
+}
+.form-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,0.1); }
+.form-input::placeholder { color: var(--gray-400); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+
+/* ===== 文件上传 ===== */
+.file-upload {
+  position: relative; border: 2px dashed var(--gray-200); border-radius: var(--radius);
+  padding: 32px 20px; text-align: center; cursor: pointer;
+  transition: all 0.25s; background: var(--gray-50);
+}
+.file-upload:hover { border-color: var(--primary-light); background: var(--primary-bg); }
+.file-upload input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.file-upload .upload-icon { font-size: 36px; margin-bottom: 10px; opacity: 0.7; }
+.file-upload .upload-text { font-size: 14px; color: var(--gray-600); font-weight: 500; }
+.file-upload .upload-hint { font-size: 12px; color: var(--gray-400); margin-top: 6px; }
+.file-preview { margin-top: 12px; }
+.file-preview img { max-width: 180px; max-height: 130px; border-radius: var(--radius-sm); border: 2px solid var(--gray-200); box-shadow: var(--shadow-sm); }
+.file-preview .file-name { font-size: 12px; color: var(--primary); margin-top: 6px; font-weight: 500; }
+
+/* ===== 表格 ===== */
+.table-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--gray-200); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th {
+  background: var(--gray-50); color: var(--gray-600); font-weight: 600;
+  text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--gray-200);
+  white-space: nowrap; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;
+}
+td { padding: 14px 16px; border-bottom: 1px solid var(--gray-100); color: var(--gray-700); vertical-align: middle; }
+tbody tr { transition: background 0.15s; }
+tbody tr:hover { background: var(--gray-50); }
+tbody tr:last-child td { border-bottom: none; }
+
+/* ===== 状态标签 ===== */
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.badge-pending { background: var(--warning-bg); color: var(--warning); }
+.badge-pending::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--warning); }
+.badge-done { background: var(--success-bg); color: var(--success); }
+.badge-done::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
+
+/* ===== 模态框 ===== */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.4); backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center; z-index: 200;
+  opacity: 0; pointer-events: none; transition: opacity 0.3s;
+}
+.modal-overlay.active { opacity: 1; pointer-events: auto; }
+.modal {
+  background: #fff; border-radius: var(--radius-lg); padding: 36px;
+  max-width: 460px; width: 92%; box-shadow: var(--shadow-xl);
+  transform: translateY(24px) scale(0.96); transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+.modal-overlay.active .modal { transform: translateY(0) scale(1); }
+.modal h2 { font-size: 20px; font-weight: 700; margin-bottom: 24px; color: var(--gray-900); text-align: center; }
+.modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
+
+/* ===== 图片预览模态 ===== */
+.img-modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center; z-index: 300;
+  opacity: 0; pointer-events: none; transition: opacity 0.3s;
+}
+.img-modal-overlay.active { opacity: 1; pointer-events: auto; }
+.img-modal-overlay img { max-width: 90vw; max-height: 85vh; border-radius: var(--radius); box-shadow: var(--shadow-xl); }
+.img-modal-overlay .close-img {
+  position: absolute; top: 20px; right: 28px; font-size: 24px; color: #fff; cursor: pointer;
+  background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); border-radius: 50%;
+  width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+  transition: background 0.2s; border: 1px solid rgba(255,255,255,0.2);
+}
+.img-modal-overlay .close-img:hover { background: rgba(255,255,255,0.3); }
+
+/* ===== Toast ===== */
+.toast {
+  position: fixed; top: 80px; left: 50%; transform: translateX(-50%) translateY(-16px);
+  padding: 12px 24px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 500;
+  z-index: 400; opacity: 0; transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  pointer-events: none; box-shadow: var(--shadow-lg); backdrop-filter: blur(10px);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast.success { background: var(--success); color: #fff; }
+.toast.error { background: var(--danger); color: #fff; }
+
+/* ===== 统计卡片 ===== */
+.stats-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+.stat-card {
+  background: #fff; border-radius: var(--radius); padding: 20px 24px;
+  box-shadow: var(--shadow-sm); border: 1px solid var(--gray-100);
+  position: relative; overflow: hidden; transition: all 0.2s;
+}
+.stat-card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+.stat-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+}
+.stat-card:nth-child(1)::before { background: linear-gradient(90deg, var(--primary), var(--primary-light)); }
+.stat-card:nth-child(2)::before { background: linear-gradient(90deg, var(--warning), #fbbf24); }
+.stat-card:nth-child(3)::before { background: linear-gradient(90deg, var(--success), #34d399); }
+.stat-card:nth-child(4)::before { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+.stat-card .stat-num { font-size: 30px; font-weight: 800; color: var(--gray-900); letter-spacing: -0.5px; }
+.stat-card .stat-label { font-size: 13px; color: var(--gray-500); margin-top: 4px; font-weight: 500; }
+
+/* ===== 搜索过滤 ===== */
+.filter-bar { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
+.filter-bar .form-input { max-width: 280px; }
+.filter-bar select {
+  padding: 10px 14px; border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm);
+  font-size: 14px; outline: none; background: #fff; font-family: inherit; color: var(--gray-700);
+  cursor: pointer; transition: all 0.2s;
+}
+.filter-bar select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,0.1); }
+
+/* ===== 用户标识 ===== */
+.user-tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; background: var(--primary-bg); color: var(--primary);
+  border-radius: 6px; font-size: 12px; font-weight: 600;
+}
+
+/* ===== 缩略图 ===== */
+.thumb {
+  width: 44px; height: 44px; object-fit: cover; border-radius: var(--radius-sm);
+  cursor: pointer; border: 2px solid var(--gray-100);
+  transition: all 0.2s; box-shadow: var(--shadow-sm);
+}
+.thumb:hover { transform: scale(1.15); border-color: var(--primary-light); box-shadow: var(--shadow-md); }
+
+/* ===== 操作列 ===== */
+.action-cell { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* ===== 空状态 ===== */
+.empty-state { text-align: center; padding: 56px 20px; }
+.empty-state .empty-icon { font-size: 56px; margin-bottom: 16px; opacity: 0.5; }
+.empty-state p { font-size: 15px; color: var(--gray-400); font-weight: 500; }
+
+/* ===== 下载链接 ===== */
+.dl-link { color: var(--primary); text-decoration: none; font-size: 13px; cursor: pointer; font-weight: 600; transition: color 0.2s; }
+.dl-link:hover { color: var(--primary-dark); text-decoration: underline; }
+
+/* ===== 操作工具栏 ===== */
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ===== 分割线 ===== */
+.divider { height: 1px; background: var(--gray-200); margin: 16px 0; }
+
+/* ===== 快速选择用户 ===== */
+.quick-users { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.quick-user-btn {
+  padding: 6px 16px; border-radius: 20px; border: 1.5px solid var(--gray-200);
+  background: #fff; color: var(--gray-700); font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: all 0.2s; font-family: inherit;
+}
+.quick-user-btn:hover { background: var(--primary-bg); border-color: var(--primary-light); color: var(--primary); }
+
+/* ===== 提交按钮特殊样式 ===== */
+.submit-btn {
+  width: 100%; justify-content: center; padding: 14px;
+  font-size: 15px; border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--primary) 0%, #7c3aed 100%);
+  box-shadow: 0 4px 12px rgba(79,70,229,0.35);
+}
+.submit-btn:hover { box-shadow: 0 6px 16px rgba(79,70,229,0.45); transform: translateY(-1px); }
+
+/* ===== 金额文字 ===== */
+.amount-text { font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums; }
+
+/* ===== 响应式 ===== */
+@media (max-width: 768px) {
+  .navbar { padding: 0 16px; height: 56px; }
+  .navbar h1 { font-size: 16px; }
+  .container { padding: 16px 12px; }
+  .card { padding: 20px 16px; }
+  .form-row { grid-template-columns: 1fr; }
+  .stats-bar { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .stat-card { padding: 14px 16px; }
+  .stat-card .stat-num { font-size: 22px; }
+  .filter-bar .form-input { max-width: 100%; flex: 1; }
+  td, th { padding: 10px 12px; font-size: 12px; }
+  .toolbar { gap: 6px; }
+  .btn-sm { padding: 5px 10px; font-size: 11px; }
+  .nav-role { display: none; }
+}
+@media (max-width: 480px) {
+  .stats-bar { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- 导航栏 -->
+<div class="navbar">
+  <div class="logo">
+    <div class="logo-icon"><img src="未命名(8) (1).png" alt="CLAUDECC"></div>
+    <h1>claudecc.top 发票申请系统</h1>
+  </div>
+  <div class="nav-actions">
+    <span class="nav-role" id="currentRole"></span>
+    <div class="role-switch">
+      <button class="btn btn-outline-white btn-sm" onclick="switchToUser()">&#x1f464; 用户端</button>
+      <button class="btn btn-outline-white btn-sm" onclick="showAdminLogin()">&#x1f512; 管理端</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- 图片预览 -->
+<div class="img-modal-overlay" id="imgModal" onclick="closeImgModal()">
+  <div class="close-img" onclick="closeImgModal()">&#x2715;</div>
+  <img id="imgModalSrc" src="" alt="预览">
+</div>
+
+<!-- 管理员登录模态框 -->
+<div class="modal-overlay" id="adminLoginModal">
+  <div class="modal">
+    <h2 id="adminModalTitle">&#x1f512; 管理员登录</h2>
+    <div class="form-group">
+      <label>请输入管理员密码</label>
+      <input type="password" class="form-input" id="adminPwd" placeholder="默认密码：admin888" onkeydown="if(event.key==='Enter')adminLogin()">
+    </div>
+    <div id="firstSetupArea" style="display:none;">
+      <div class="form-group">
+        <label>设置新密码 <span class="required">*</span></label>
+        <input type="password" class="form-input" id="newPwd" placeholder="请输入新密码（至少6位）" onkeydown="if(event.key==='Enter')adminLogin()">
+      </div>
+      <div class="form-group">
+        <label>确认新密码 <span class="required">*</span></label>
+        <input type="password" class="form-input" id="confirmPwd" placeholder="请再次输入新密码" onkeydown="if(event.key==='Enter')adminLogin()">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeAdminLogin()">取消</button>
+      <button class="btn btn-primary" id="adminLoginBtn" onclick="adminLogin()">登录</button>
+    </div>
+  </div>
+</div>
+
+<!-- 修改密码模态框 -->
+<div class="modal-overlay" id="changePwdModal">
+  <div class="modal">
+    <h2>&#x1f511; 修改管理员密码</h2>
+    <div class="form-group">
+      <label>当前密码 <span class="required">*</span></label>
+      <input type="password" class="form-input" id="oldPwdInput" placeholder="请输入当前密码">
+    </div>
+    <div class="form-group">
+      <label>新密码 <span class="required">*</span></label>
+      <input type="password" class="form-input" id="newPwdInput" placeholder="请输入新密码（至少6位）">
+    </div>
+    <div class="form-group">
+      <label>确认新密码 <span class="required">*</span></label>
+      <input type="password" class="form-input" id="confirmPwdInput" placeholder="请再次输入新密码" onkeydown="if(event.key==='Enter')changePassword()">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="document.getElementById('changePwdModal').classList.remove('active')">取消</button>
+      <button class="btn btn-primary" onclick="changePassword()">确认修改</button>
+    </div>
+  </div>
+</div>
+
+<!-- 用户选择模态框 -->
+<div class="modal-overlay" id="userSelectModal">
+  <div class="modal">
+    <h2>&#x1f464; 欢迎使用</h2>
+    <div class="form-group">
+      <label>输入您的用户名（用于标识您的申请）<span class="required">*</span></label>
+      <input type="text" class="form-input" id="usernameInput" placeholder="请输入您的用户名" onkeydown="if(event.key==='Enter')confirmUser()">
+    </div>
+    <button class="btn btn-primary btn-lg" style="width:100%;justify-content:center;margin-top:8px;" onclick="confirmUser()">确认进入</button>
+    <div id="existingUsers" style="margin-top:20px;"></div>
+  </div>
+</div>
+
+<!-- ===================== 用户端视图 ===================== -->
+<div id="userView" style="display:none;">
+  <div class="container">
+    <div class="card">
+      <div class="card-title">
+        <span class="title-icon blue">&#x1f4dd;</span>
+        申请开具发票
+      </div>
+      <form id="invoiceForm" onsubmit="submitInvoice(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label>公司名称 <span class="required">*</span></label>
+            <input type="text" class="form-input" id="companyName" placeholder="请输入公司全称" required>
+          </div>
+          <div class="form-group">
+            <label>税号 <span class="required">*</span></label>
+            <input type="text" class="form-input" id="taxNumber" placeholder="请输入纳税人识别号" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>公司地址 <span class="required">*</span></label>
+            <input type="text" class="form-input" id="companyAddr" placeholder="请输入公司地址" required>
+          </div>
+          <div class="form-group">
+            <label>联系方式 <span class="required">*</span></label>
+            <input type="text" class="form-input" id="contactInfo" placeholder="请输入联系电话" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>开户行 <span class="required">*</span></label>
+            <input type="text" class="form-input" id="bankName" placeholder="请输入开户银行名称" required>
+          </div>
+          <div class="form-group">
+            <label>银行账号 <span class="required">*</span></label>
+            <input type="text" class="form-input" id="bankAccount" placeholder="请输入银行账号" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>金额（元）<span class="required">*</span></label>
+            <input type="number" class="form-input" id="amount" placeholder="请输入开票金额" step="0.01" min="0.01" required>
+          </div>
+          <div class="form-group">
+            <label>日期 <span class="required">*</span></label>
+            <input type="date" class="form-input" id="invoiceDate" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>付款截图 <span class="required">*</span></label>
+          <div class="file-upload" id="screenshotUpload">
+            <div class="upload-icon">&#x1f4f7;</div>
+            <div class="upload-text">点击或拖拽上传付款截图</div>
+            <div class="upload-hint">支持 JPG / PNG / GIF，最大 5MB</div>
+            <input type="file" accept="image/*" id="screenshotFile" onchange="previewScreenshot(this)" required>
+          </div>
+          <div class="file-preview" id="screenshotPreview"></div>
+        </div>
+        <div class="form-group">
+          <label>备注（选填）</label>
+          <input type="text" class="form-input" id="remark" placeholder="如有特殊要求请填写">
+        </div>
+        <button type="submit" class="btn btn-primary submit-btn">&#x1f4e4; 提交申请</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span class="title-icon green">&#x1f4cb;</span>
+        我的发票申请
+      </div>
+      <div id="userInvoiceList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== 管理端视图 ===================== -->
+<div id="adminView" style="display:none;">
+  <div class="container">
+    <div class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-num" id="statTotal">0</div>
+        <div class="stat-label">总申请数</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statPending">0</div>
+        <div class="stat-label">待处理</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statDone">0</div>
+        <div class="stat-label">已完成</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statAmount">0</div>
+        <div class="stat-label">总金额（元）</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="title-icon orange">&#x1f4ca;</span>
+          发票申请管理
+        </div>
+        <div class="toolbar">
+          <button class="btn btn-success btn-sm" onclick="exportCSV()">&#x1f4e5; 导出 CSV</button>
+          <button class="btn btn-warning btn-sm" onclick="exportExcel()">&#x1f4e5; 导出 Excel</button>
+          <button class="btn btn-danger btn-sm" onclick="clearAllRecords()">&#x1f5d1; 清除记录</button>
+          <button class="btn btn-ghost btn-sm" onclick="showChangePwd()">&#x1f511; 修改密码</button>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <input type="text" class="form-input" id="searchInput" placeholder="搜索公司名称 / 税号 / 用户名..." oninput="renderAdminTable()">
+        <select id="statusFilter" onchange="renderAdminTable()">
+          <option value="all">全部状态</option>
+          <option value="pending">待处理</option>
+          <option value="done">已完成</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table id="adminTable">
+          <thead>
+            <tr>
+              <th>序号</th><th>用户</th><th>公司名称</th><th>税号</th>
+              <th>公司地址</th><th>联系方式</th><th>开户行</th><th>账号</th>
+              <th>金额</th><th>日期</th><th>付款截图</th><th>备注</th>
+              <th>申请时间</th><th>状态</th><th>发票文件</th><th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="adminTableBody"></tbody>
+        </table>
+      </div>
+      <div id="adminEmpty"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ========== API 层 ==========
+const API = '/.netlify/functions';
+
+async function api(path, opts = {}) {
+  try {
+    const res = await fetch(`${API}/${path}`, opts);
+    return await res.json();
+  } catch (err) {
+    console.error('API error:', err);
+    toast('网络请求失败，请重试', 'error');
+    return null;
+  }
+}
+function apiGet(p) { return api(p); }
+function apiPost(p, body) { return api(p, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) }); }
+function apiPut(p, body) { return api(p, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) }); }
+function apiDelete(p) { return api(p, { method:'DELETE' }); }
+
+// ========== 状态 ==========
+let currentUser = '';
+let isAdmin = false;
+let screenshotBase64 = '';
+let _adminDataCache = [];
+
+// ========== 工具函数 ==========
+function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML.replace(/"/g, '&quot;'); }
+function fileUrl(key) { return `${API}/files?key=${encodeURIComponent(key)}&raw=true`; }
+
+function toast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + (type || '');
+  setTimeout(() => t.className = 'toast', 2500);
+}
+
+// ========== 图片预览 ==========
+function showImg(src) {
+  document.getElementById('imgModalSrc').src = src;
+  document.getElementById('imgModal').classList.add('active');
+}
+function closeImgModal() { document.getElementById('imgModal').classList.remove('active'); }
+
+// ========== 角色切换 ==========
+function switchToUser() {
+  isAdmin = false;
+  screenshotBase64 = '';
+  document.getElementById('adminView').style.display = 'none';
+  showUserSelect();
+}
+
+async function showAdminLogin() {
+  const modal = document.getElementById('adminLoginModal');
+  const setupArea = document.getElementById('firstSetupArea');
+  const titleEl = document.getElementById('adminModalTitle');
+  const btnEl = document.getElementById('adminLoginBtn');
+  document.getElementById('adminPwd').value = '';
+  const checkRes = await apiGet('invoices?action=checkfirst');
+  const isFirst = checkRes && checkRes.isFirst;
+  if (isFirst) {
+    titleEl.innerHTML = '&#x1f512; 首次登录 — 请设置密码';
+    document.getElementById('adminPwd').placeholder = '默认密码：admin888';
+    setupArea.style.display = 'block';
+    document.getElementById('newPwd').value = '';
+    document.getElementById('confirmPwd').value = '';
+    btnEl.textContent = '设置并登录';
+  } else {
+    titleEl.innerHTML = '&#x1f512; 管理员登录';
+    document.getElementById('adminPwd').placeholder = '请输入管理员密码';
+    setupArea.style.display = 'none';
+    btnEl.textContent = '登录';
+  }
+  modal.dataset.isFirst = isFirst ? '1' : '';
+  modal.classList.add('active');
+  setTimeout(() => document.getElementById('adminPwd').focus(), 200);
+}
+function closeAdminLogin() { document.getElementById('adminLoginModal').classList.remove('active'); }
+
+async function adminLogin() {
+  const modal = document.getElementById('adminLoginModal');
+  const wasFirst = modal.dataset.isFirst === '1';
+  const pwd = document.getElementById('adminPwd').value;
+  const body = { pwd };
+  if (wasFirst) {
+    const np = document.getElementById('newPwd').value;
+    const cp = document.getElementById('confirmPwd').value;
+    if (!np || np.length < 6) { toast('新密码至少需要6位', 'error'); return; }
+    if (np !== cp) { toast('两次输入的密码不一致', 'error'); return; }
+    body.newPwd = np;
+  }
+  const res = await apiPost('invoices?action=login', body);
+  if (!res || !res.ok) { toast(res?.msg || '密码错误', 'error'); return; }
+  isAdmin = true; currentUser = '';
+  closeAdminLogin();
+  document.getElementById('userView').style.display = 'none';
+  document.getElementById('userSelectModal').classList.remove('active');
+  document.getElementById('adminView').style.display = 'block';
+  document.getElementById('currentRole').textContent = '管理员模式';
+  await loadAdminData();
+  toast(res.msg, 'success');
+}
+
+// ========== 用户选择 ==========
+async function showUserSelect() {
+  document.getElementById('userSelectModal').classList.add('active');
+  document.getElementById('usernameInput').value = '';
+  const data = await apiGet('invoices') || [];
+  const users = [...new Set(data.map(d => d.user))];
+  const box = document.getElementById('existingUsers');
+  if (users.length) {
+    box.innerHTML = '<div style="font-size:12px;color:var(--gray-500);margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">快速选择已有用户</div><div class="quick-users">' +
+      users.map(u => `<button class="quick-user-btn" data-user="${esc(u)}" onclick="quickSelectUser(this.dataset.user)">${esc(u)}</button>`).join('') + '</div>';
+  } else {
+    box.innerHTML = '';
+  }
+  setTimeout(() => document.getElementById('usernameInput').focus(), 200);
+}
+function quickSelectUser(name) { document.getElementById('usernameInput').value = name; confirmUser(); }
+async function confirmUser() {
+  const name = document.getElementById('usernameInput').value.trim();
+  if (!name) { toast('请输入用户名', 'error'); return; }
+  currentUser = name; isAdmin = false;
+  document.getElementById('userSelectModal').classList.remove('active');
+  document.getElementById('adminView').style.display = 'none';
+  document.getElementById('userView').style.display = 'block';
+  document.getElementById('currentRole').textContent = '用户：' + name;
+  document.getElementById('invoiceDate').valueAsDate = new Date();
+  await renderUserList();
+}
+
+// ========== 截图预览 ==========
+function previewScreenshot(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) { toast('图片大小不能超过 5MB', 'error'); input.value = ''; return; }
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    screenshotBase64 = e.target.result;
+    document.getElementById('screenshotPreview').innerHTML =
+      `<img src="${screenshotBase64}" onclick="showImg(this.src)" style="cursor:pointer;">
+       <div class="file-name">${esc(file.name)}</div>`;
+  };
+  reader.readAsDataURL(file);
+}
+
+// ========== 提交申请 ==========
+async function submitInvoice(e) {
+  e.preventDefault();
+  if (!screenshotBase64) { toast('请上传付款截图', 'error'); return; }
+  const submitBtn = e.target.querySelector('button[type="submit"]');
+  submitBtn.disabled = true; submitBtn.textContent = '提交中...';
+  try {
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const screenshotKey = 'screenshot_' + id;
+    const upRes = await apiPost('files', { key: screenshotKey, data: screenshotBase64 });
+    if (!upRes || !upRes.ok) { toast('截图上传失败', 'error'); return; }
+    const item = {
+      id, user: currentUser,
+      company: document.getElementById('companyName').value.trim(),
+      taxNo: document.getElementById('taxNumber').value.trim(),
+      address: document.getElementById('companyAddr').value.trim(),
+      contact: document.getElementById('contactInfo').value.trim(),
+      bank: document.getElementById('bankName').value.trim(),
+      bankAccount: document.getElementById('bankAccount').value.trim(),
+      amount: parseFloat(document.getElementById('amount').value),
+      date: document.getElementById('invoiceDate').value,
+      screenshotKey,
+      remark: document.getElementById('remark').value.trim(),
+      time: new Date().toLocaleString('zh-CN'),
+      status: 'pending', invoiceFileKey: null, invoiceFileName: null,
+    };
+    const res = await apiPost('invoices', item);
+    if (!res || !res.ok) { toast('提交失败: ' + (res?.msg || '未知错误'), 'error'); return; }
+    document.getElementById('invoiceForm').reset();
+    screenshotBase64 = '';
+    document.getElementById('screenshotPreview').innerHTML = '';
+    document.getElementById('invoiceDate').valueAsDate = new Date();
+    toast('发票申请提交成功！', 'success');
+    await renderUserList();
+  } catch (err) {
+    toast('提交失败: ' + err.message, 'error');
+  } finally {
+    submitBtn.disabled = false; submitBtn.innerHTML = '&#x1f4e4; 提交申请';
+  }
+}
+
+// ========== 用户发票列表 ==========
+async function renderUserList() {
+  const data = await apiGet('invoices?user=' + encodeURIComponent(currentUser)) || [];
+  const box = document.getElementById('userInvoiceList');
+  if (!data.length) {
+    box.innerHTML = '<div class="empty-state"><div class="empty-icon">&#x1f4ed;</div><p>暂无发票申请记录</p></div>';
+    return;
+  }
+  let html = '<div class="table-wrap"><table><thead><tr><th>公司名称</th><th>税号</th><th>公司地址</th><th>联系方式</th><th>开户行</th><th>账号</th><th>金额</th><th>日期</th><th>截图</th><th>备注</th><th>申请时间</th><th>状态</th><th>发票</th></tr></thead><tbody>';
+  data.slice().reverse().forEach(d => {
+    const badge = d.status === 'done' ? '<span class="badge badge-done">已开具</span>' : '<span class="badge badge-pending">处理中</span>';
+    const invoice = d.invoiceFileKey ? `<a class="dl-link" onclick="downloadInvoice('${esc(d.id)}')">&#x1f4e5; ${esc(d.invoiceFileName || '下载')}</a>` : '<span style="color:var(--gray-400);">-</span>';
+    const imgSrc = d.screenshotKey ? fileUrl(d.screenshotKey) : '';
+    html += `<tr>
+      <td style="font-weight:600;">${esc(d.company)}</td>
+      <td style="font-family:monospace;font-size:12px;">${esc(d.taxNo)}</td>
+      <td>${esc(d.address || '-')}</td>
+      <td>${esc(d.contact || '-')}</td>
+      <td>${esc(d.bank || '-')}</td>
+      <td style="font-family:monospace;font-size:12px;">${esc(d.bankAccount || '-')}</td>
+      <td class="amount-text">&#xffe5;${d.amount.toFixed(2)}</td>
+      <td style="white-space:nowrap;">${d.date || '-'}</td>
+      <td>${imgSrc ? `<img class="thumb" src="${imgSrc}" onclick="showImg(this.src)">` : '-'}</td>
+      <td>${esc(d.remark || '-')}</td>
+      <td style="white-space:nowrap;font-size:12px;">${d.time}</td>
+      <td>${badge}</td>
+      <td>${invoice}</td>
+    </tr>`;
+  });
+  html += '</tbody></table></div>';
+  box.innerHTML = html;
+}
+
+// ========== 管理端数据加载与渲染 ==========
+async function loadAdminData() {
+  const data = await apiGet('invoices');
+  if (data) _adminDataCache = data;
+  renderAdminTable();
+}
+
+function getFilteredData() {
+  const search = (document.getElementById('searchInput').value || '').toLowerCase();
+  const statusF = document.getElementById('statusFilter').value;
+  return _adminDataCache.filter(d => {
+    if (statusF !== 'all' && d.status !== statusF) return false;
+    if (search && !(d.company.toLowerCase().includes(search) || d.taxNo.toLowerCase().includes(search) || d.user.toLowerCase().includes(search))) return false;
+    return true;
+  });
+}
+
+function renderAdminTable() {
+  const data = _adminDataCache;
+  const filtered = getFilteredData();
+  document.getElementById('statTotal').textContent = data.length;
+  document.getElementById('statPending').textContent = data.filter(d => d.status === 'pending').length;
+  document.getElementById('statDone').textContent = data.filter(d => d.status === 'done').length;
+  document.getElementById('statAmount').textContent = data.reduce((s, d) => s + d.amount, 0).toFixed(2);
+
+  const tbody = document.getElementById('adminTableBody');
+  const emptyEl = document.getElementById('adminEmpty');
+  if (!filtered.length) {
+    tbody.innerHTML = '';
+    emptyEl.innerHTML = '<div class="empty-state"><div class="empty-icon">&#x1f4ed;</div><p>暂无数据</p></div>';
+    return;
+  }
+  emptyEl.innerHTML = '';
+  let html = '';
+  filtered.slice().reverse().forEach((d, i) => {
+    const badge = d.status === 'done' ? '<span class="badge badge-done">已开具</span>' : '<span class="badge badge-pending">待处理</span>';
+    const invoiceCol = d.invoiceFileKey ? `<a class="dl-link" onclick="downloadInvoice('${esc(d.id)}')">&#x1f4e5; ${esc(d.invoiceFileName || '下载')}</a>` : '<span style="color:var(--gray-400);font-size:12px;">未上传</span>';
+    const imgSrc = d.screenshotKey ? fileUrl(d.screenshotKey) : '';
+    html += `<tr>
+      <td style="color:var(--gray-400);font-weight:600;">${i + 1}</td>
+      <td><span class="user-tag">${esc(d.user)}</span></td>
+      <td style="font-weight:600;">${esc(d.company)}</td>
+      <td style="font-family:monospace;font-size:12px;">${esc(d.taxNo)}</td>
+      <td>${esc(d.address || '-')}</td>
+      <td>${esc(d.contact || '-')}</td>
+      <td>${esc(d.bank || '-')}</td>
+      <td style="font-family:monospace;font-size:12px;">${esc(d.bankAccount || '-')}</td>
+      <td class="amount-text">&#xffe5;${d.amount.toFixed(2)}</td>
+      <td style="white-space:nowrap;">${d.date || '-'}</td>
+      <td>${imgSrc ? `<img class="thumb" src="${imgSrc}" onclick="showImg(this.src)">` : '-'}</td>
+      <td>${esc(d.remark || '-')}</td>
+      <td style="white-space:nowrap;font-size:12px;">${d.time}</td>
+      <td>${badge}</td>
+      <td>${invoiceCol}</td>
+      <td class="action-cell">
+        <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+          &#x1f4c2; 上传发票
+          <input type="file" accept=".pdf,.zip,.rar,.7z" style="display:none;" onchange="uploadInvoice('${esc(d.id)}', this)">
+        </label>
+        ${d.status === 'pending' ? `<button class="btn btn-danger btn-sm" onclick="deleteInvoice('${esc(d.id)}')">&#x1f5d1;</button>` : ''}
+      </td>
+    </tr>`;
+  });
+  tbody.innerHTML = html;
+}
+
+// ========== 上传发票 ==========
+async function uploadInvoice(id, input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (file.size > 20 * 1024 * 1024) { toast('文件大小不能超过 20MB', 'error'); input.value = ''; return; }
+  const item = _adminDataCache.find(d => d.id === id);
+  if (item && item.status === 'done') {
+    if (!confirm('该申请已有发票文件，确认覆盖？')) { input.value = ''; return; }
+  }
+  const reader = new FileReader();
+  reader.onload = async function(e) {
+    try {
+      const invoiceFileKey = 'invoice_' + id;
+      const upRes = await apiPost('files', { key: invoiceFileKey, data: e.target.result });
+      if (!upRes || !upRes.ok) { toast('文件上传失败', 'error'); return; }
+      const res = await apiPut('invoices?id=' + encodeURIComponent(id), {
+        invoiceFileKey, invoiceFileName: file.name, status: 'done'
+      });
+      if (!res || !res.ok) { toast('更新失败', 'error'); return; }
+      await loadAdminData();
+      toast('发票上传成功', 'success');
+    } catch (err) {
+      toast('上传失败: ' + err.message, 'error');
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+// ========== 下载发票 ==========
+async function downloadInvoice(id) {
+  const item = _adminDataCache.find(d => d.id === id);
+  if (!item || !item.invoiceFileKey) {
+    const all = await apiGet('invoices') || [];
+    const found = all.find(d => d.id === id);
+    if (!found || !found.invoiceFileKey) return;
+    return doDownload(found);
+  }
+  doDownload(item);
+}
+async function doDownload(item) {
+  const res = await apiGet('files?key=' + encodeURIComponent(item.invoiceFileKey));
+  if (!res || !res.ok || !res.data) { toast('下载失败', 'error'); return; }
+  const a = document.createElement('a');
+  a.href = res.data; a.download = item.invoiceFileName || 'invoice'; a.click();
+}
+
+// ========== 删除 / 清除 ==========
+async function deleteInvoice(id) {
+  if (!confirm('确认删除该申请？')) return;
+  const res = await apiDelete('invoices?id=' + encodeURIComponent(id));
+  if (!res || !res.ok) { toast('删除失败', 'error'); return; }
+  await loadAdminData();
+  toast('已删除', 'success');
+}
+async function clearAllRecords() {
+  if (!_adminDataCache.length) { toast('暂无记录', 'error'); return; }
+  if (!confirm(`确认清除全部 ${_adminDataCache.length} 条记录？此操作不可撤销！`)) return;
+  const res = await apiDelete('invoices?action=clear');
+  if (!res || !res.ok) { toast('清除失败', 'error'); return; }
+  await loadAdminData();
+  toast('所有记录已清除', 'success');
+}
+
+// ========== 修改密码 ==========
+function showChangePwd() {
+  document.getElementById('oldPwdInput').value = '';
+  document.getElementById('newPwdInput').value = '';
+  document.getElementById('confirmPwdInput').value = '';
+  document.getElementById('changePwdModal').classList.add('active');
+  setTimeout(() => document.getElementById('oldPwdInput').focus(), 200);
+}
+async function changePassword() {
+  const old = document.getElementById('oldPwdInput').value;
+  const np = document.getElementById('newPwdInput').value;
+  const cp = document.getElementById('confirmPwdInput').value;
+  if (!np || np.length < 6) { toast('新密码至少需要6位', 'error'); return; }
+  if (np !== cp) { toast('两次输入的密码不一致', 'error'); return; }
+  const res = await apiPost('invoices?action=changepwd', { oldPwd: old, newPwd: np });
+  if (!res || !res.ok) { toast(res?.msg || '修改失败', 'error'); return; }
+  document.getElementById('changePwdModal').classList.remove('active');
+  toast('密码修改成功', 'success');
+}
+
+// ========== 导出 CSV（遵循筛选条件）==========
+function exportCSV() {
+  const data = getFilteredData();
+  if (!data.length) { toast('暂无数据', 'error'); return; }
+  const BOM = '\uFEFF';
+  const header = ['序号','用户','公司名称','税号','公司地址','联系方式','开户行','账号','金额','日期','备注','申请时间','状态','发票文件名'];
+  const rows = data.map((d, i) => [
+    i+1, d.user, d.company, d.taxNo, d.address||'', d.contact||'', d.bank||'', d.bankAccount||'', d.amount.toFixed(2), d.date||'', d.remark||'', d.time,
+    d.status==='done'?'已开具':'待处理', d.invoiceFileName||''
+  ]);
+  const csv = BOM + [header,...rows].map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  dlFile(csv, '发票申请记录.csv', 'text/csv;charset=utf-8');
+  toast('CSV 已导出', 'success');
+}
+
+// ========== 导出 Excel（遵循筛选条件）==========
+function exportExcel() {
+  const data = getFilteredData();
+  if (!data.length) { toast('暂无数据', 'error'); return; }
+  let t = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="UTF-8"><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>发票记录</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--></head><body>
+<table border="1"><thead><tr><th>序号</th><th>用户</th><th>公司名称</th><th>税号</th><th>公司地址</th><th>联系方式</th><th>开户行</th><th>账号</th><th>金额</th><th>日期</th><th>备注</th><th>申请时间</th><th>状态</th><th>发票文件名</th></tr></thead><tbody>`;
+  data.forEach((d, i) => {
+    t += `<tr><td>${i+1}</td><td>${esc(d.user)}</td><td>${esc(d.company)}</td><td style="mso-number-format:'\\@'">${esc(d.taxNo)}</td><td>${esc(d.address||'')}</td><td>${esc(d.contact||'')}</td><td>${esc(d.bank||'')}</td><td style="mso-number-format:'\\@'">${esc(d.bankAccount||'')}</td><td>${d.amount.toFixed(2)}</td><td>${d.date||''}</td><td>${esc(d.remark||'')}</td><td>${d.time}</td><td>${d.status==='done'?'已开具':'待处理'}</td><td>${esc(d.invoiceFileName||'')}</td></tr>`;
+  });
+  t += '</tbody></table></body></html>';
+  const blob = new Blob([t], {type:'application/vnd.ms-excel;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = '发票申请记录.xls'; a.click();
+  URL.revokeObjectURL(url);
+  toast('Excel 已导出', 'success');
+}
+
+function dlFile(text, name, mime) {
+  const blob = new Blob([text], {type: mime});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = name; a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ========== 旧数据迁移 ==========
+async function migrateFromLocalStorage() {
+  const old = localStorage.getItem('invoiceData');
+  if (!old) return;
+  try {
+    const items = JSON.parse(old);
+    if (!items.length) { localStorage.removeItem('invoiceData'); return; }
+    toast('正在迁移旧数据...', 'success');
+    for (const item of items) {
+      if (item.screenshot && item.screenshot.startsWith('data:')) {
+        const key = 'screenshot_' + item.id;
+        await apiPost('files', { key, data: item.screenshot });
+        item.screenshotKey = key;
+        delete item.screenshot;
+      }
+      if (item.invoiceFile && item.invoiceFile.startsWith('data:')) {
+        const key = 'invoice_' + item.id;
+        await apiPost('files', { key, data: item.invoiceFile });
+        item.invoiceFileKey = key;
+        delete item.invoiceFile;
+      }
+      await apiPost('invoices', item);
+    }
+    localStorage.removeItem('invoiceData');
+    toast('数据迁移完成！', 'success');
+  } catch (err) {
+    console.error('Migration failed:', err);
+  }
+}
+
+// ========== 初始化 ==========
+window.addEventListener('DOMContentLoaded', async () => {
+  await migrateFromLocalStorage();
+  showUserSelect();
+});
+</script>
+</body>
+</html>
